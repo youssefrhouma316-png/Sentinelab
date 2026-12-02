@@ -22,7 +22,18 @@ def generate_fingerprint(alert):
         ),
     }
 
-    # Do not generate a fingerprint without the essential fields.
+    # Include signature and network details for Suricata alerts.
+    if alert.get("alert_type") == "suricata_alert":
+        identity.update({
+            "signature_id": evidence.get("signature_id"),
+            "signature": evidence.get("signature"),
+            "destination_ip": evidence.get("destination_ip"),
+            "destination_port": evidence.get("destination_port"),
+            "protocol": evidence.get("protocol"),
+            "flow_id": evidence.get("flow_id"),
+        })
+
+    # Do not generate a fingerprint without essential fields.
     if not all(identity[field] for field in (
         "alert_type", "source_ip", "timestamp"
     )):
